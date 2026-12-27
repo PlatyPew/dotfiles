@@ -118,9 +118,7 @@ zstyle ':bracketed-paste-magic' active-widgets '.self-*'
 ############################################################
 
 ## Completion menu ########################################
-# Labelled groups and a visible "no matches" message
-zstyle ':completion:*' group-name ''
-zstyle ':completion:*:descriptions' format '%F{#cba6f7}%B-- %d --%b%f'
+# A visible "no matches" message instead of a silent beep
 zstyle ':completion:*:messages' format '%F{#f9e2af}%d%f'
 zstyle ':completion:*:warnings' format '%F{#f38ba8}no matches: %d%f'
 ############################################################
