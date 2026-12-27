@@ -47,6 +47,7 @@ ZLE_RPROMPT_INDENT=0
     my_rust_version
     java_version
 
+    command_execution_time
     background_jobs
     date
     time_joined
@@ -96,6 +97,19 @@ ZLE_RPROMPT_INDENT=0
 
   typeset -g POWERLEVEL9K_PROMPT_CHAR_BACKGROUND=""
   typeset -g POWERLEVEL9K_PROMPT_CHAR_LEFT_SEGMENT_SEPARATOR=''
+  # Insert keeps the default green; normal, visual and replace get their own colour
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_OK_VICMD_FOREGROUND=4
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_OK_VIVIS_FOREGROUND=5
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_OVERWRITE_STATE=true
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_OK_VIOWR_FOREGROUND=3
+
+  # Duration of the previous command, shown when it ran for 3s or more
+  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_THRESHOLD=3
+  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_PRECISION=0
+  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_FORMAT='d h m s'
+  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_FOREGROUND=3
+  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_BACKGROUND=""
+  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_RIGHT_SEGMENT_SEPARATOR=''
 
   typeset -g POWERLEVEL9K_MY_AUTOJUMP_VERSION_SHOW_ON_COMMAND="autojump|j"
   typeset -g POWERLEVEL9K_MY_AUTOJUMP_VERSION_RIGHT_SEGMENT_SEPARATOR=''
