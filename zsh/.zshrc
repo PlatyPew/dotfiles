@@ -52,8 +52,7 @@ source $HOME/.config/eza/colours.zsh
 # Plugins ####################################################
 ZSH_DISABLE_COMPFIX=true
 DISABLE_AUTO_UPDATE=true
-# Read by ohmyzsh at load: dots while a completion computes, and - matches _
-COMPLETION_WAITING_DOTS=true
+# Read by ohmyzsh at load: - matches _ in completions
 HYPHEN_INSENSITIVE=true
 
 # Must be set before plugins load: skip autopair's init at source time and its bindkey forks
@@ -118,9 +117,8 @@ zstyle ':bracketed-paste-magic' active-widgets '.self-*'
 ############################################################
 
 ## Completion menu ########################################
-# A visible "no matches" message instead of a silent beep
+# Colour for messages that completion functions print
 zstyle ':completion:*:messages' format '%F{#f9e2af}%d%f'
-zstyle ':completion:*:warnings' format '%F{#f38ba8}no matches: %d%f'
 ############################################################
 
 ## Autopair config #########################################
