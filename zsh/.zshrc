@@ -47,7 +47,8 @@ fi
 
 # List directories when directory is changed
 chpwd() {
-    eza -a --icons always
+    [[ -t 1 ]] || return 0
+    eza -a --icons always .
 }
 
 # Plugins ####################################################
@@ -74,7 +75,7 @@ if ! zgenom saved; then
     zgenom ohmyzsh plugins/extract
     zgenom ohmyzsh plugins/macos
 
-    zgenom load z-shell/F-Sy-H F-Sy-H.plugin.zsh aa8fc30c1de7f5ae550d9f9c490507532d798cd3 --pin
+    zgenom load z-shell/F-Sy-H F-Sy-H.plugin.zsh
     zgenom load hlissner/zsh-autopair autopair.plugin.zsh
     zgenom load romkatv/zsh-defer
     zgenom load zsh-users/zsh-autosuggestions
@@ -90,6 +91,10 @@ fi
 
 [[ -r $BREW_PREFIX/share/autojump/autojump.zsh ]] && source $BREW_PREFIX/share/autojump/autojump.zsh
 autopair-init  # emacs-keymap bindings; zsh-vi-mode re-runs it for the vi keymaps
+##############################################################
+
+## Syntax highlighting theme #################################
+[[ $_fsh_theme_name == catppuccin-mocha ]] || (( ! $+functions[fsh_theme] )) || fsh_theme -q CONFIG:catppuccin-mocha
 ##############################################################
 
 # Powerlevel10k configs ######################################
