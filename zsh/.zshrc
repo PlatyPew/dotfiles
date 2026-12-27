@@ -33,13 +33,6 @@ export PATH=$PATH:$HOME/.local/bin
 # Use beam shape cursor on startup.
 echo -ne '\e[5 q'
 
-# Use beam shape cursor for each new prompt.
-_fix_cursor() {
-   echo -ne '\e[5 q'
-}
-
-precmd_functions+=(_fix_cursor)
-
 # Instant prompt
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
@@ -50,6 +43,11 @@ chpwd() {
     [[ -t 1 ]] || return 0
     eza -a --icons always .
 }
+
+## Eza colours #############################################
+# Before the plugins: ohmyzsh copies LS_COLORS into the completion menu at load
+source $HOME/.config/eza/colours.zsh
+############################################################
 
 # Plugins ####################################################
 ZSH_DISABLE_COMPFIX=true
@@ -90,7 +88,6 @@ if ! zgenom saved; then
 fi
 
 [[ -r $BREW_PREFIX/share/autojump/autojump.zsh ]] && source $BREW_PREFIX/share/autojump/autojump.zsh
-autopair-init  # emacs-keymap bindings; zsh-vi-mode re-runs it for the vi keymaps
 ##############################################################
 
 ## Syntax highlighting theme #################################
@@ -102,7 +99,7 @@ source $HOME/.p10k.zsh
 #############################################################
 
 ## Autosuggestions config ##################################
-ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
+ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=200
 ZSH_AUTOSUGGEST_USE_ASYNC=true
 # Wrap widgets once instead of on every prompt; re-wrap once at the 2nd prompt
 # (p10k wraps its widgets during the 1st) and after zvm's lazy keybindings
@@ -116,12 +113,13 @@ zstyle ':bracketed-paste-magic' active-widgets '.self-*'
 ############################################################
 
 ## Autopair config #########################################
+# Runs once zsh-vi-mode has set up its keymaps (init is inhibited at load above)
 zvm_after_init_commands=(autopair-init)
 ############################################################
 
 ## Vi mode config ##########################################
-ZVM_INIT_MODE=sourcing
 ZVM_READKEY_ENGINE=zle
+ZVM_INSERT_MODE_CURSOR=$ZVM_CURSOR_BLINKING_BEAM
 ZVM_VI_HIGHLIGHT_BACKGROUND=#585b70
 ZVM_VI_HIGHLIGHT_FOREGROUND=#b4befe
 ZVM_LINE_INIT_MODE=$ZVM_MODE_INSERT
@@ -141,9 +139,15 @@ HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_NOT_FOUND=""
 bindkey -M vicmd "k" history-substring-search-up
 bindkey -M vicmd "j" history-substring-search-down
 
+# Arrow keys in both vi modes, for both sequences a terminal may send
 zvm_after_init() {
-    bindkey '^[OA' history-substring-search-up
-    bindkey '^[OB' history-substring-search-down
+    local keymap
+    for keymap in viins vicmd; do
+        bindkey -M $keymap '^[OA' history-substring-search-up
+        bindkey -M $keymap '^[[A' history-substring-search-up
+        bindkey -M $keymap '^[OB' history-substring-search-down
+        bindkey -M $keymap '^[[B' history-substring-search-down
+    done
 }
 ############################################################
 
@@ -154,10 +158,6 @@ zvm_after_init() {
 
 ## Additional stuff ########################################
 source $HOME/.zsh_profile
-############################################################
-
-## Eza colours #############################################
-source $HOME/.config/eza/colours.zsh
 ############################################################
 
 # vim: ft=bash
