@@ -23,17 +23,11 @@ ve() {
 alias de='deactivate'
 
 export CONDA_AUTO_ACTIVATE_BASE=false
-__conda_setup="$(\"$BREW_PREFIX/Caskroom/miniforge/base/bin/conda\" 'shell.zsh' 'hook' 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__conda_setup"
+if [ -f "$BREW_PREFIX/Caskroom/miniforge/base/etc/profile.d/conda.sh" ]; then
+    . "$BREW_PREFIX/Caskroom/miniforge/base/etc/profile.d/conda.sh"
 else
-    if [ -f "$BREW_PREFIX/Caskroom/miniforge/base/etc/profile.d/conda.sh" ]; then
-        . "$BREW_PREFIX/Caskroom/miniforge/base/etc/profile.d/conda.sh"
-    else
-        export PATH="$PATH:$BREW_PREFIX/Caskroom/miniforge/base/bin"
-    fi
+    export PATH="$PATH:$BREW_PREFIX/Caskroom/miniforge/base/bin"
 fi
-unset __conda_setup
 
 cve() {
     if [[ -z ${CONDA_PREFIX} ]]; then
@@ -288,9 +282,14 @@ alias lt='eza --tree --level=2'
 ############################################################
 
 # Extra Completions ########################################
-source <(command -v podman > /dev/null && podman completion zsh)
-source <(command -v k3d > /dev/null && k3d completion zsh)
-source <(command -v kubectl > /dev/null && kubectl completion zsh)
+(( $+commands[podman] )) && source <(podman completion zsh)
+(( $+commands[k3d] )) && source <(k3d completion zsh)
+
+# kubectl: generate the completion on first TAB instead of at every startup
+if (( $+commands[kubectl] )); then
+    _kubectl() { unfunction _kubectl; source <(kubectl completion zsh); _kubectl "$@" }
+    compdef _kubectl kubectl
+fi
 ############################################################
 
 # vim: ft=bash

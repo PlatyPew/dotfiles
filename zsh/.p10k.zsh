@@ -180,6 +180,20 @@ ZLE_RPROMPT_INDENT=0
     [[ $P9K_TTY == old ]] && p10k display '1'=hide 'empty_line'=show '*/load'=hide '*/ram'=hide '*/wifi'=hide
   }
 
+  # Cache the `X -v` results; recompute only when a binary (or Homebrew itself) changes.
+  function _versions_save() {
+    local f=${XDG_CACHE_HOME:-$HOME/.cache}/p10k-my-versions.zsh
+    { { print -r -- "[[ \$_prompt_versions_sig == ${(qq)_prompt_versions_sig} ]] || return"
+        typeset -p -m '_prompt_*_version' } >| $f.$$ && zf_mv -f $f.$$ $f } 2>/dev/null
+  }
+  () {
+    zmodload -F zsh/stat b:zstat; zmodload -F zsh/files b:zf_mv
+    local -a bins=(/opt/homebrew/bin/{autojump,bat,brew,deno,podman,eza,fzf,git,node,nvim,python3,rg,rustc}(N:A) /opt/homebrew/.git/logs/HEAD(N)) mt
+    zstat -A mt +mtime -- $bins 2>/dev/null
+    typeset -g _prompt_versions_sig="$bins $mt"
+    source ${XDG_CACHE_HOME:-$HOME/.cache}/p10k-my-versions.zsh 2>/dev/null && (( $+_prompt_git_version )) || zsh-defer -a -c 'zsh-defer -a _versions_save'
+  }
+
   function _autojump_version() {
     local content
     [[ -f "/opt/homebrew/bin/autojump" ]] && content="$(autojump -v 2>&1 | cut -c 11-)" || content=

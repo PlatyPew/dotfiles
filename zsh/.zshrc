@@ -19,7 +19,7 @@ export EDITOR=nvim
 
 # Path for homebrew ########################################
 BREW_PREFIX="/opt/homebrew"
-if [[ $(uname -m) == "x86_64" ]]; then
+if [[ $CPUTYPE == "x86_64" ]]; then
     BREW_PREFIX="/usr/local"
 fi
 
@@ -54,12 +54,20 @@ chpwd() {
 ZSH_DISABLE_COMPFIX=true
 DISABLE_AUTO_UPDATE=true
 
+# Must be set before plugins load: skip autopair's init at source time and its bindkey forks
+AUTOPAIR_INHIBIT_INIT=1
+AUTOPAIR_SPC_WIDGET=magic-space
+AUTOPAIR_BKSPC_WIDGET=backward-delete-char
+AUTOPAIR_DELWORD_WIDGET=backward-kill-word
+
+compinit() { unfunction compinit; autoload -Uz compinit; compinit -C "$@" }
+
 source "${HOME}/.zgenom/zgenom.zsh"
 
 if ! zgenom saved; then
     zgenom ohmyzsh
 
-    zgenom ohmyzsh plugins/autojump
+    fpath=($BREW_PREFIX/share/zsh/site-functions $fpath)
     zgenom ohmyzsh plugins/brew
     zgenom ohmyzsh plugins/colored-man-pages
     zgenom ohmyzsh plugins/docker
@@ -67,7 +75,7 @@ if ! zgenom saved; then
     zgenom ohmyzsh plugins/macos
 
     zgenom load z-shell/F-Sy-H F-Sy-H.plugin.zsh aa8fc30c1de7f5ae550d9f9c490507532d798cd3 --pin
-    zgenom load hlissner/zsh-autopair
+    zgenom load hlissner/zsh-autopair autopair.plugin.zsh
     zgenom load romkatv/zsh-defer
     zgenom load zsh-users/zsh-autosuggestions
     zgenom load jeffreytse/zsh-vi-mode
@@ -76,8 +84,12 @@ if ! zgenom saved; then
 
     zgenom load romkatv/powerlevel10k powerlevel10k
 
-    zgenom save
+    # zgenom-compile's glob needs extendedglob; without it the compile step silently does nothing
+    () { setopt localoptions extendedglob; zgenom save }
 fi
+
+[[ -r $BREW_PREFIX/share/autojump/autojump.zsh ]] && source $BREW_PREFIX/share/autojump/autojump.zsh
+autopair-init  # emacs-keymap bindings; zsh-vi-mode re-runs it for the vi keymaps
 ##############################################################
 
 # Powerlevel10k configs ######################################
@@ -87,6 +99,12 @@ source $HOME/.p10k.zsh
 ## Autosuggestions config ##################################
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
 ZSH_AUTOSUGGEST_USE_ASYNC=true
+# Wrap widgets once instead of on every prompt; re-wrap once at the 2nd prompt
+# (p10k wraps its widgets during the 1st) and after zvm's lazy keybindings
+ZSH_AUTOSUGGEST_MANUAL_REBIND=1
+_asug_rebind() { (( _asug_n++ )) || return 0; _zsh_autosuggest_bind_widgets; add-zsh-hook -d precmd _asug_rebind; unset _asug_n }
+add-zsh-hook precmd _asug_rebind
+zvm_after_lazy_keybindings_commands+=(_zsh_autosuggest_bind_widgets)
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#585b70"
 # Disables lag
 zstyle ':bracketed-paste-magic' active-widgets '.self-*'
@@ -94,7 +112,6 @@ zstyle ':bracketed-paste-magic' active-widgets '.self-*'
 
 ## Autopair config #########################################
 zvm_after_init_commands=(autopair-init)
-AUTOPAIR_INIT_INHIBIT=1
 ############################################################
 
 ## Vi mode config ##########################################
