@@ -3,7 +3,7 @@
 	url = https://github.com/PlatyPew/nvim.git
 [submodule "git/.local/share/gitz"]
 	path = git/.local/share/gitz
-	url = https://github.com/rec/gitz.git
+	url = https://github.com/PlatyPew/gitz.git
 [submodule "zsh/.zgenom"]
 	path = zsh/.zgenom
 	url = https://github.com/jandamm/zgenom.git
